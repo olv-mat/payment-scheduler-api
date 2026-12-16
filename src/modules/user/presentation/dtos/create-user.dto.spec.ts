@@ -1,16 +1,16 @@
 import { validate } from 'class-validator';
-import { makeCreateUserDto } from '../../test/factories/create-user.dto.factory';
+import { buildCreateUserDto } from '../../test/factories/create-user.dto.factory';
 
 describe('CreateUserDto', () => {
   it('should accept when is valid', async () => {
-    const dto = makeCreateUserDto();
+    const dto = buildCreateUserDto();
     const errors = await validate(dto);
     expect(errors.length).toBe(0);
   });
 
   describe('name', () => {
     it('should fail if is empty', async () => {
-      const dto = makeCreateUserDto({ name: '' });
+      const dto = buildCreateUserDto({ name: '' });
       const errors = await validate(dto);
       expect(errors.length).toBe(1);
       const error = errors[0];
@@ -19,7 +19,7 @@ describe('CreateUserDto', () => {
     });
 
     it('should fail if is not a string', async () => {
-      const dto = makeCreateUserDto({ name: 123 });
+      const dto = buildCreateUserDto({ name: 123 });
       const errors = await validate(dto);
       expect(errors.length).toBe(1);
       const error = errors[0];
@@ -30,7 +30,7 @@ describe('CreateUserDto', () => {
 
   describe('email', () => {
     it('should fail if is empty', async () => {
-      const dto = makeCreateUserDto({ email: '' });
+      const dto = buildCreateUserDto({ email: '' });
       const errors = await validate(dto);
       expect(errors.length).toBe(1);
       const error = errors[0];
@@ -39,7 +39,7 @@ describe('CreateUserDto', () => {
     });
 
     it('should fail if is not an email', async () => {
-      const dto = makeCreateUserDto({ email: 'john.doe' });
+      const dto = buildCreateUserDto({ email: 'john.doe' });
       const errors = await validate(dto);
       expect(errors.length).toBe(1);
       const error = errors[0];
@@ -50,7 +50,7 @@ describe('CreateUserDto', () => {
 
   describe('password', () => {
     it('should fail if is empty', async () => {
-      const dto = makeCreateUserDto({ password: '' });
+      const dto = buildCreateUserDto({ password: '' });
       const errors = await validate(dto);
       expect(errors.length).toBe(1);
       const error = errors[0];
@@ -59,7 +59,7 @@ describe('CreateUserDto', () => {
     });
 
     it('should fail if is not strong', async () => {
-      const dto = makeCreateUserDto({ password: '123' });
+      const dto = buildCreateUserDto({ password: '123' });
       const errors = await validate(dto);
       expect(errors.length).toBe(1);
       const error = errors[0];

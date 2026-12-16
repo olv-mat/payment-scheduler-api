@@ -1,10 +1,10 @@
-import { makeUserEntity } from '../../test/factories/user.entity.factory';
-import { makeUserRepositoryMock } from '../../test/mocks/user.repository.mock';
+import { buildUserEntity } from '../../test/factories/user.entity.factory';
+import { buildUserRepositoryMock } from '../../test/mocks/user.repository.mock';
 import { FindUserByEmailUseCase } from './find-user-by-email.usecase';
 
 describe('FindUserByEmailUseCase', () => {
   let findUserByEmailUseCase: FindUserByEmailUseCase;
-  const userRepositoryMock = makeUserRepositoryMock();
+  const userRepositoryMock = buildUserRepositoryMock();
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -13,7 +13,7 @@ describe('FindUserByEmailUseCase', () => {
 
   describe('execute', () => {
     it('should return a UserEntity when a user with the given email exists', async () => {
-      const userEntity = makeUserEntity();
+      const userEntity = buildUserEntity();
       const email = 'john.doe@test.com';
       userRepositoryMock.findByEmail.mockResolvedValue(userEntity);
       const response = await findUserByEmailUseCase.execute(email);

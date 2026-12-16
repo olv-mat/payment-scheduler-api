@@ -1,7 +1,9 @@
 import { UserQueryDto } from '../../presentation/dtos/user-query.dto';
 
-export const makeUserQueryDto = (
+export const buildUserQueryDto = (
   override?: Partial<Record<keyof UserQueryDto, unknown>>,
 ): UserQueryDto => {
-  return Object.assign(new UserQueryDto(), { ...override });
+  return Object.assign(new UserQueryDto(), {
+    ...override,
+  });
 };

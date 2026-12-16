@@ -1,12 +1,12 @@
 import 'reflect-metadata';
-import { makeUserQueryDto } from '../../test/factories/user-query.dto.factory';
-import { makeUserEntity } from '../../test/factories/user.entity.factory';
-import { makeUserRepositoryMock } from '../../test/mocks/user.repository.mock';
+import { buildUserQueryDto } from '../../test/factories/user-query.dto.factory';
+import { buildUserEntity } from '../../test/factories/user.entity.factory';
+import { buildUserRepositoryMock } from '../../test/mocks/user.repository.mock';
 import { FindAllUsersUseCase } from './find-all-users.usecase';
 
 describe('FindAllUsersUseCase', () => {
   let findAllUsersUseCase: FindAllUsersUseCase;
-  const userRepositoryMock = makeUserRepositoryMock();
+  const userRepositoryMock = buildUserRepositoryMock();
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -15,8 +15,8 @@ describe('FindAllUsersUseCase', () => {
 
   describe('execute', () => {
     it('should return UserEntity[] and total count from UserRepository', async () => {
-      const dto = makeUserQueryDto();
-      const userEntities = [makeUserEntity()];
+      const dto = buildUserQueryDto();
+      const userEntities = [buildUserEntity()];
       userRepositoryMock.findAll.mockResolvedValue([
         userEntities,
         userEntities.length,

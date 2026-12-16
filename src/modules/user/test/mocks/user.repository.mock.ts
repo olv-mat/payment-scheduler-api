@@ -1,4 +1,6 @@
-export const makeUserRepositoryMock = () => ({
+import { UserRepository } from '../../domain/repositories/user.repository';
+
+export const buildUserRepositoryMock = (): jest.Mocked<UserRepository> => ({
   findAll: jest.fn(),
   findById: jest.fn(),
   findByEmail: jest.fn(),

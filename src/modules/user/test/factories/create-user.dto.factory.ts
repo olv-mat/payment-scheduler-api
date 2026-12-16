@@ -1,6 +1,6 @@
 import { CreateUserDto } from '../../presentation/dtos/create-user.dto';
 
-export const makeCreateUserDto = (
+export const buildCreateUserDto = (
   override?: Partial<Record<keyof CreateUserDto, unknown>>,
 ): CreateUserDto => {
   return Object.assign(new CreateUserDto(), {

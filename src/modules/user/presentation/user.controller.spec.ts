@@ -1,30 +1,35 @@
 import { FindAccountByOwnerIdUseCase } from 'src/modules/account/application/use-cases/find-account-by-owner-id.usecase';
 import { AccountNotFoundError } from 'src/modules/account/domain/errors/account-not-found.error';
-import { makeAccountEntity } from 'src/modules/account/tests/factories/account.entity.factory';
-import { makeAccessTokenPayload } from 'src/modules/authentication/tests/factories/access-token-payload.type.factory';
+import { buildAccountEntity } from 'src/modules/account/tests/factories/account.entity.factory';
+import { buildFindAccountByOwnerIdUseCaseMock } from 'src/modules/account/tests/mocks/find-account-by-owner-id.usecase.mock';
+import { buildAccessTokenPayload } from 'src/modules/authentication/tests/factories/access-token-payload.type.factory';
 import { DefaultResponseDto } from 'src/shared/presentation/dtos/default-response.dto';
 import { PaginatedResponseDto } from 'src/shared/presentation/dtos/paginated-response.dto';
-import { makeIdDto } from 'src/shared/tests/factories/id.dto.factory';
-import { makeUseCaseMock } from 'src/shared/tests/mocks/use-case.mock';
+import { buildIdDto } from 'src/shared/tests/factories/id.dto.factory';
 import { DeleteUserUseCase } from '../application/use-cases/delete-user.usecase';
 import { FindAllUsersUseCase } from '../application/use-cases/find-all-users.usecase';
 import { FindUserByIdUseCase } from '../application/use-cases/find-user-by-id.usecase';
 import { UpdateUserUseCase } from '../application/use-cases/update-user.usecase';
 import { EmailAlreadyInUseError } from '../domain/errors/email-already-in-use.error';
 import { UserNotFoundError } from '../domain/errors/user-not-found.error';
-import { makeUpdateUserDto } from '../test/factories/update-user.dto.factory';
-import { makeUserQueryDto } from '../test/factories/user-query.dto.factory';
-import { makeUserEntity } from '../test/factories/user.entity.factory';
+import { buildUpdateUserDto } from '../test/factories/update-user.dto.factory';
+import { buildUserQueryDto } from '../test/factories/user-query.dto.factory';
+import { buildUserEntity } from '../test/factories/user.entity.factory';
+import { buildDeleteUserUseCaseMock } from '../test/mocks/delete-user.usecase.mock';
+import { buildFindAllUsersUseCaseMock } from '../test/mocks/find-all-users.usecase.mock';
+import { buildFindUserByIdUseCaseMock } from '../test/mocks/find-user-by-id.usecase.mock';
+import { buildUpdateUserUseCaseMock } from '../test/mocks/update-user.usecase.mock';
 import { UserWithAccountResponseDto } from './dtos/user-with-account-response.dto';
 import { UserController } from './user.controller';
 
 describe('UserController', () => {
   let userController: UserController;
-  const findUserByIdUseCaseMock = makeUseCaseMock();
-  const findAccountByOwnerIdUseCaseMock = makeUseCaseMock();
-  const updateUserUseCaseMock = makeUseCaseMock();
-  const deleteUserUseCaseMock = makeUseCaseMock();
-  const findAllUsersUseCaseMock = makeUseCaseMock();
+  const findUserByIdUseCaseMock = buildFindUserByIdUseCaseMock();
+  const findAccountByOwnerIdUseCaseMock =
+    buildFindAccountByOwnerIdUseCaseMock();
+  const updateUserUseCaseMock = buildUpdateUserUseCaseMock();
+  const deleteUserUseCaseMock = buildDeleteUserUseCaseMock();
+  const findAllUsersUseCaseMock = buildFindAllUsersUseCaseMock();
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -39,14 +44,14 @@ describe('UserController', () => {
 
   describe('find', () => {
     it('should return a UserWithAccountResponseDto with the current user and their account', async () => {
-      const tokenPayload = makeAccessTokenPayload();
-      const userEntity = makeUserEntity();
-      const accountEntity = makeAccountEntity();
+      const accessToken = buildAccessTokenPayload();
+      const userEntity = buildUserEntity();
+      const accountEntity = buildAccountEntity();
       findUserByIdUseCaseMock.execute.mockResolvedValue(userEntity);
       findAccountByOwnerIdUseCaseMock.execute.mockResolvedValue(accountEntity);
-      const response = await userController.find(tokenPayload);
+      const response = await userController.find(accessToken);
       expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledWith(
-        tokenPayload.sub,
+        accessToken.sub,
       );
       expect(findAccountByOwnerIdUseCaseMock.execute).toHaveBeenCalledWith(
         userEntity.id,
@@ -57,11 +62,11 @@ describe('UserController', () => {
     it.each([new UserNotFoundError()])(
       'should propagate $name from FindUserByIdUseCase without fetching the account',
       async (error) => {
-        const tokenPayload = makeAccessTokenPayload();
+        const accessToken = buildAccessTokenPayload();
         findUserByIdUseCaseMock.execute.mockRejectedValue(error);
-        await expect(userController.find(tokenPayload)).rejects.toThrow(error);
+        await expect(userController.find(accessToken)).rejects.toThrow(error);
         expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledWith(
-          tokenPayload.sub,
+          accessToken.sub,
         );
         expect(findAccountByOwnerIdUseCaseMock.execute).not.toHaveBeenCalled();
       },
@@ -70,13 +75,13 @@ describe('UserController', () => {
     it.each([new AccountNotFoundError()])(
       'should propagate $name from FindAccountByOwnerIdUseCase',
       async (error) => {
-        const tokenPayload = makeAccessTokenPayload();
-        const userEntity = makeUserEntity();
+        const accessToken = buildAccessTokenPayload();
+        const userEntity = buildUserEntity();
         findUserByIdUseCaseMock.execute.mockResolvedValue(userEntity);
         findAccountByOwnerIdUseCaseMock.execute.mockRejectedValue(error);
-        await expect(userController.find(tokenPayload)).rejects.toThrow(error);
+        await expect(userController.find(accessToken)).rejects.toThrow(error);
         expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledWith(
-          tokenPayload.sub,
+          accessToken.sub,
         );
         expect(findAccountByOwnerIdUseCaseMock.execute).toHaveBeenCalledWith(
           userEntity.id,
@@ -87,11 +92,11 @@ describe('UserController', () => {
 
   describe('update', () => {
     it('should return a DefaultResponseDto with a success message', async () => {
-      const tokenPayload = makeAccessTokenPayload();
-      const dto = makeUpdateUserDto();
-      const response = await userController.update(tokenPayload, dto);
+      const accessToken = buildAccessTokenPayload();
+      const dto = buildUpdateUserDto();
+      const response = await userController.update(accessToken, dto);
       expect(updateUserUseCaseMock.execute).toHaveBeenCalledWith(
-        tokenPayload.sub,
+        accessToken.sub,
         dto,
       );
       expect(response).toBeInstanceOf(DefaultResponseDto);
@@ -101,14 +106,14 @@ describe('UserController', () => {
     it.each([new UserNotFoundError(), new EmailAlreadyInUseError()])(
       'should propagate $name from UpdateUserUseCase',
       async (error) => {
-        const tokenPayload = makeAccessTokenPayload();
-        const dto = makeUpdateUserDto();
+        const accessToken = buildAccessTokenPayload();
+        const dto = buildUpdateUserDto();
         updateUserUseCaseMock.execute.mockRejectedValue(error);
-        await expect(userController.update(tokenPayload, dto)).rejects.toThrow(
+        await expect(userController.update(accessToken, dto)).rejects.toThrow(
           error,
         );
         expect(updateUserUseCaseMock.execute).toHaveBeenCalledWith(
-          tokenPayload.sub,
+          accessToken.sub,
           dto,
         );
       },
@@ -117,10 +122,10 @@ describe('UserController', () => {
 
   describe('delete', () => {
     it('should return a DefaultResponseDto with a success message', async () => {
-      const tokenPayload = makeAccessTokenPayload();
-      const response = await userController.delete(tokenPayload);
+      const accessToken = buildAccessTokenPayload();
+      const response = await userController.delete(accessToken);
       expect(deleteUserUseCaseMock.execute).toHaveBeenCalledWith(
-        tokenPayload.sub,
+        accessToken.sub,
       );
       expect(response).toBeInstanceOf(DefaultResponseDto);
       expect(response.message).toBe('User deleted successfully');
@@ -129,13 +134,11 @@ describe('UserController', () => {
     it.each([new UserNotFoundError()])(
       'should propagate $name from DeleteUserUseCase',
       async (error) => {
-        const tokenPayload = makeAccessTokenPayload();
+        const accessToken = buildAccessTokenPayload();
         deleteUserUseCaseMock.execute.mockRejectedValue(error);
-        await expect(userController.delete(tokenPayload)).rejects.toThrow(
-          error,
-        );
+        await expect(userController.delete(accessToken)).rejects.toThrow(error);
         expect(deleteUserUseCaseMock.execute).toHaveBeenCalledWith(
-          tokenPayload.sub,
+          accessToken.sub,
         );
       },
     );
@@ -143,9 +146,9 @@ describe('UserController', () => {
 
   describe('findAll', () => {
     it('should return a PaginatedResponseDto with the users returned by the use case', async () => {
-      const dto = makeUserQueryDto({ offset: 0, limit: 10 });
+      const dto = buildUserQueryDto({ offset: 0, limit: 10 });
       findAllUsersUseCaseMock.execute.mockResolvedValue([
-        [makeUserEntity()],
+        [buildUserEntity()],
         1,
       ]);
       const response = await userController.findAll(dto);
@@ -156,9 +159,9 @@ describe('UserController', () => {
 
   describe('findOne', () => {
     it('should return a UserWithAccountResponseDto for the requested user and their account', async () => {
-      const dto = makeIdDto();
-      const userEntity = makeUserEntity();
-      const accountEntity = makeAccountEntity();
+      const dto = buildIdDto();
+      const userEntity = buildUserEntity();
+      const accountEntity = buildAccountEntity();
       findUserByIdUseCaseMock.execute.mockResolvedValue(userEntity);
       findAccountByOwnerIdUseCaseMock.execute.mockResolvedValue(accountEntity);
       const response = await userController.findOne(dto);
@@ -172,7 +175,7 @@ describe('UserController', () => {
     it.each([new UserNotFoundError()])(
       'should propagate $name from FindUserByIdUseCase without fetching the account',
       async (error) => {
-        const dto = makeIdDto();
+        const dto = buildIdDto();
         findUserByIdUseCaseMock.execute.mockRejectedValue(error);
         await expect(userController.findOne(dto)).rejects.toThrow(error);
         expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledWith(dto.id);
@@ -183,8 +186,8 @@ describe('UserController', () => {
     it.each([new AccountNotFoundError()])(
       'should propagate $name from FindAccountByOwnerIdUseCase',
       async (error) => {
-        const dto = makeIdDto();
-        const userEntity = makeUserEntity();
+        const dto = buildIdDto();
+        const userEntity = buildUserEntity();
         findUserByIdUseCaseMock.execute.mockResolvedValue(userEntity);
         findAccountByOwnerIdUseCaseMock.execute.mockRejectedValue(error);
         await expect(userController.findOne(dto)).rejects.toThrow(error);
