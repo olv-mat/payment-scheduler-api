@@ -14,15 +14,15 @@ describe('FindAllUsersUseCase', () => {
   });
 
   describe('execute', () => {
-    it('should return UserEntity[] and total count from UserRepository', async () => {
+    it('should return a list of UserEntity and total count', async () => {
       const dto = buildUserQueryDto();
       const userEntities = [buildUserEntity()];
       userRepositoryMock.findAll.mockResolvedValue([
         userEntities,
         userEntities.length,
       ]);
-      const response = await findAllUsersUseCase.execute(dto);
-      expect(response).toEqual([userEntities, userEntities.length]);
+      const result = await findAllUsersUseCase.execute(dto);
+      expect(result).toEqual([userEntities, userEntities.length]);
       expect(userRepositoryMock.findAll).toHaveBeenCalledWith(dto);
     });
   });

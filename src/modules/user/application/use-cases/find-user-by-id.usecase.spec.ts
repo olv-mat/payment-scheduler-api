@@ -13,16 +13,16 @@ describe('FindUserByIdUseCase', () => {
   });
 
   describe('execute', () => {
-    it('should return a UserEntity when the user exists', async () => {
+    it('should return a UserEntity when it exists', async () => {
       const id = '8ca0387e-9dc5-47e5-8bac-82463d9e612a';
       const userEntity = buildUserEntity();
       userRepositoryMock.findById.mockResolvedValue(userEntity);
-      const response = await findUserByIdUseCase.execute(id);
+      const result = await findUserByIdUseCase.execute(id);
       expect(userRepositoryMock.findById).toHaveBeenCalledWith(id);
-      expect(response).toBe(userEntity);
+      expect(result).toBe(userEntity);
     });
 
-    it('should throw a UserNotFoundError when the user does not exist', async () => {
+    it('should throw UserNotFoundError when the UserEntity does not exist', async () => {
       const id = '8ca0387e-9dc5-47e5-8bac-82463d9e612a';
       userRepositoryMock.findById.mockResolvedValue(null);
       await expect(findUserByIdUseCase.execute(id)).rejects.toThrow(

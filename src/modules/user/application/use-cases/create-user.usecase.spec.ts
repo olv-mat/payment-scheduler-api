@@ -22,8 +22,7 @@ describe('CreateUserUseCase', () => {
     it('should create and return a UserEntity when the email is not in use', async () => {
       const input = buildCreateUserInput();
       const userEntity = buildUserEntity();
-      const hash =
-        '$2b$10$Zk3vQ9mT1pXr7LwB2eYd0uHq8sN4cVjF6aRtGz1WoMiE5yKxPb2Ud';
+      const hash = 'hash';
       userRepositoryMock.findByEmail.mockResolvedValue(null);
       cryptographyHasherMock.hash.mockResolvedValue(hash);
       userRepositoryMock.create.mockResolvedValue(userEntity);
@@ -37,7 +36,7 @@ describe('CreateUserUseCase', () => {
       });
     });
 
-    it('should throw an EmailAlreadyInUseError when the email is already in use', async () => {
+    it('should throw EmailAlreadyInUseError when the email is already in use', async () => {
       const input = buildCreateUserInput();
       const userEntity = buildUserEntity();
       userRepositoryMock.findByEmail.mockResolvedValue(userEntity);
@@ -46,7 +45,7 @@ describe('CreateUserUseCase', () => {
       );
       expect(userRepositoryMock.findByEmail).toHaveBeenCalledWith(input.email);
       expect(cryptographyHasherMock.hash).not.toHaveBeenCalled();
-      expect(userRepositoryMock.create).not.toHaveBeenCalledWith();
+      expect(userRepositoryMock.create).not.toHaveBeenCalled();
     });
   });
 });

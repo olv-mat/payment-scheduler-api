@@ -43,7 +43,7 @@ describe('UserController', () => {
   });
 
   describe('find', () => {
-    it('should return a UserWithAccountResponseDto with the current user and their account', async () => {
+    it('should return a UserWithAccountResponseDto', async () => {
       const accessToken = buildAccessTokenPayload();
       const userEntity = buildUserEntity();
       const accountEntity = buildAccountEntity();
@@ -60,7 +60,7 @@ describe('UserController', () => {
     });
 
     it.each([new UserNotFoundError()])(
-      'should propagate $name from FindUserByIdUseCase without fetching the account',
+      'should propagate $name without fetching the account',
       async (error) => {
         const accessToken = buildAccessTokenPayload();
         findUserByIdUseCaseMock.execute.mockRejectedValue(error);
@@ -73,7 +73,7 @@ describe('UserController', () => {
     );
 
     it.each([new AccountNotFoundError()])(
-      'should propagate $name from FindAccountByOwnerIdUseCase',
+      'should propagate $name',
       async (error) => {
         const accessToken = buildAccessTokenPayload();
         const userEntity = buildUserEntity();
@@ -104,7 +104,7 @@ describe('UserController', () => {
     });
 
     it.each([new UserNotFoundError(), new EmailAlreadyInUseError()])(
-      'should propagate $name from UpdateUserUseCase',
+      'should propagate $name',
       async (error) => {
         const accessToken = buildAccessTokenPayload();
         const dto = buildUpdateUserDto();
@@ -132,7 +132,7 @@ describe('UserController', () => {
     });
 
     it.each([new UserNotFoundError()])(
-      'should propagate $name from DeleteUserUseCase',
+      'should propagate $name',
       async (error) => {
         const accessToken = buildAccessTokenPayload();
         deleteUserUseCaseMock.execute.mockRejectedValue(error);
@@ -145,7 +145,7 @@ describe('UserController', () => {
   });
 
   describe('findAll', () => {
-    it('should return a PaginatedResponseDto with the users returned by the use case', async () => {
+    it('should return a PaginatedResponseDto', async () => {
       const dto = buildUserQueryDto({ offset: 0, limit: 10 });
       findAllUsersUseCaseMock.execute.mockResolvedValue([
         [buildUserEntity()],
@@ -158,7 +158,7 @@ describe('UserController', () => {
   });
 
   describe('findOne', () => {
-    it('should return a UserWithAccountResponseDto for the requested user and their account', async () => {
+    it('should return a UserWithAccountResponseDto', async () => {
       const dto = buildIdDto();
       const userEntity = buildUserEntity();
       const accountEntity = buildAccountEntity();
@@ -173,7 +173,7 @@ describe('UserController', () => {
     });
 
     it.each([new UserNotFoundError()])(
-      'should propagate $name from FindUserByIdUseCase without fetching the account',
+      'should propagate $name without fetching the account',
       async (error) => {
         const dto = buildIdDto();
         findUserByIdUseCaseMock.execute.mockRejectedValue(error);
@@ -184,7 +184,7 @@ describe('UserController', () => {
     );
 
     it.each([new AccountNotFoundError()])(
-      'should propagate $name from FindAccountByOwnerIdUseCase',
+      'should propagate $name',
       async (error) => {
         const dto = buildIdDto();
         const userEntity = buildUserEntity();
