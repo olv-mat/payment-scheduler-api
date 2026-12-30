@@ -47,101 +47,112 @@ describe('UserController', () => {
       const accessToken = buildAccessTokenPayload();
       const userEntity = buildUserEntity();
       const accountEntity = buildAccountEntity();
+      const { sub } = accessToken;
+      const { id } = userEntity;
       findUserByIdUseCaseMock.execute.mockResolvedValue(userEntity);
       findAccountByOwnerIdUseCaseMock.execute.mockResolvedValue(accountEntity);
       const response = await userController.find(accessToken);
-      expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledWith(
-        accessToken.sub,
-      );
-      expect(findAccountByOwnerIdUseCaseMock.execute).toHaveBeenCalledWith(
-        userEntity.id,
-      );
+      expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledTimes(1);
+      expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledWith(sub);
+      expect(findAccountByOwnerIdUseCaseMock.execute).toHaveBeenCalledTimes(1);
+      expect(findAccountByOwnerIdUseCaseMock.execute).toHaveBeenCalledWith(id);
       expect(response).toBeInstanceOf(UserWithAccountResponseDto);
     });
 
-    it.each([new UserNotFoundError()])(
-      'should propagate $name without fetching the account',
-      async (error) => {
-        const accessToken = buildAccessTokenPayload();
-        findUserByIdUseCaseMock.execute.mockRejectedValue(error);
-        await expect(userController.find(accessToken)).rejects.toThrow(error);
-        expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledWith(
-          accessToken.sub,
-        );
-        expect(findAccountByOwnerIdUseCaseMock.execute).not.toHaveBeenCalled();
-      },
-    );
+    it('should propagate UserNotFoundError without fetching the account', async () => {
+      const accessToken = buildAccessTokenPayload();
+      const { sub } = accessToken;
+      findUserByIdUseCaseMock.execute.mockRejectedValue(
+        new UserNotFoundError(),
+      );
+      await expect(userController.find(accessToken)).rejects.toThrow(
+        UserNotFoundError,
+      );
+      expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledTimes(1);
+      expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledWith(sub);
+      expect(findAccountByOwnerIdUseCaseMock.execute).toHaveBeenCalledTimes(0);
+      expect(findAccountByOwnerIdUseCaseMock.execute).not.toHaveBeenCalled();
+    });
 
-    it.each([new AccountNotFoundError()])(
-      'should propagate $name',
-      async (error) => {
-        const accessToken = buildAccessTokenPayload();
-        const userEntity = buildUserEntity();
-        findUserByIdUseCaseMock.execute.mockResolvedValue(userEntity);
-        findAccountByOwnerIdUseCaseMock.execute.mockRejectedValue(error);
-        await expect(userController.find(accessToken)).rejects.toThrow(error);
-        expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledWith(
-          accessToken.sub,
-        );
-        expect(findAccountByOwnerIdUseCaseMock.execute).toHaveBeenCalledWith(
-          userEntity.id,
-        );
-      },
-    );
+    it('should propagate AccountNotFoundError', async () => {
+      const accessToken = buildAccessTokenPayload();
+      const userEntity = buildUserEntity();
+      const { sub } = accessToken;
+      const { id } = userEntity;
+      findUserByIdUseCaseMock.execute.mockResolvedValue(userEntity);
+      findAccountByOwnerIdUseCaseMock.execute.mockRejectedValue(
+        new AccountNotFoundError(),
+      );
+      await expect(userController.find(accessToken)).rejects.toThrow(
+        AccountNotFoundError,
+      );
+      expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledTimes(1);
+      expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledWith(sub);
+      expect(findAccountByOwnerIdUseCaseMock.execute).toHaveBeenCalledTimes(1);
+      expect(findAccountByOwnerIdUseCaseMock.execute).toHaveBeenCalledWith(id);
+    });
   });
 
   describe('update', () => {
     it('should return a DefaultResponseDto with a success message', async () => {
       const accessToken = buildAccessTokenPayload();
       const dto = buildUpdateUserDto();
+      const { sub } = accessToken;
       const response = await userController.update(accessToken, dto);
-      expect(updateUserUseCaseMock.execute).toHaveBeenCalledWith(
-        accessToken.sub,
-        dto,
-      );
+      expect(updateUserUseCaseMock.execute).toHaveBeenCalledTimes(1);
+      expect(updateUserUseCaseMock.execute).toHaveBeenCalledWith(sub, dto);
       expect(response).toBeInstanceOf(DefaultResponseDto);
       expect(response.message).toBe('User updated successfully');
     });
 
-    it.each([new UserNotFoundError(), new EmailAlreadyInUseError()])(
-      'should propagate $name',
-      async (error) => {
-        const accessToken = buildAccessTokenPayload();
-        const dto = buildUpdateUserDto();
-        updateUserUseCaseMock.execute.mockRejectedValue(error);
-        await expect(userController.update(accessToken, dto)).rejects.toThrow(
-          error,
-        );
-        expect(updateUserUseCaseMock.execute).toHaveBeenCalledWith(
-          accessToken.sub,
-          dto,
-        );
-      },
-    );
+    it('should propagate UserNotFoundError', async () => {
+      const accessToken = buildAccessTokenPayload();
+      const dto = buildUpdateUserDto();
+      const { sub } = accessToken;
+      updateUserUseCaseMock.execute.mockRejectedValue(new UserNotFoundError());
+      await expect(userController.update(accessToken, dto)).rejects.toThrow(
+        UserNotFoundError,
+      );
+      expect(updateUserUseCaseMock.execute).toHaveBeenCalledTimes(1);
+      expect(updateUserUseCaseMock.execute).toHaveBeenCalledWith(sub, dto);
+    });
+
+    it('should propagate EmailAlreadyInUseError', async () => {
+      const accessToken = buildAccessTokenPayload();
+      const dto = buildUpdateUserDto();
+      const { sub } = accessToken;
+      updateUserUseCaseMock.execute.mockRejectedValue(
+        new EmailAlreadyInUseError(),
+      );
+      await expect(userController.update(accessToken, dto)).rejects.toThrow(
+        EmailAlreadyInUseError,
+      );
+      expect(updateUserUseCaseMock.execute).toHaveBeenCalledTimes(1);
+      expect(updateUserUseCaseMock.execute).toHaveBeenCalledWith(sub, dto);
+    });
   });
 
   describe('delete', () => {
     it('should return a DefaultResponseDto with a success message', async () => {
       const accessToken = buildAccessTokenPayload();
+      const { sub } = accessToken;
       const response = await userController.delete(accessToken);
-      expect(deleteUserUseCaseMock.execute).toHaveBeenCalledWith(
-        accessToken.sub,
-      );
+      expect(deleteUserUseCaseMock.execute).toHaveBeenCalledTimes(1);
+      expect(deleteUserUseCaseMock.execute).toHaveBeenCalledWith(sub);
       expect(response).toBeInstanceOf(DefaultResponseDto);
       expect(response.message).toBe('User deleted successfully');
     });
 
-    it.each([new UserNotFoundError()])(
-      'should propagate $name',
-      async (error) => {
-        const accessToken = buildAccessTokenPayload();
-        deleteUserUseCaseMock.execute.mockRejectedValue(error);
-        await expect(userController.delete(accessToken)).rejects.toThrow(error);
-        expect(deleteUserUseCaseMock.execute).toHaveBeenCalledWith(
-          accessToken.sub,
-        );
-      },
-    );
+    it('should propagate UserNotFoundError', async () => {
+      const accessToken = buildAccessTokenPayload();
+      const { sub } = accessToken;
+      deleteUserUseCaseMock.execute.mockRejectedValue(new UserNotFoundError());
+      await expect(userController.delete(accessToken)).rejects.toThrow(
+        UserNotFoundError,
+      );
+      expect(deleteUserUseCaseMock.execute).toHaveBeenCalledTimes(1);
+      expect(deleteUserUseCaseMock.execute).toHaveBeenCalledWith(sub);
+    });
   });
 
   describe('findAll', () => {
@@ -152,6 +163,7 @@ describe('UserController', () => {
         1,
       ]);
       const response = await userController.findAll(dto);
+      expect(findAllUsersUseCaseMock.execute).toHaveBeenCalledTimes(1);
       expect(findAllUsersUseCaseMock.execute).toHaveBeenCalledWith(dto);
       expect(response).toBeInstanceOf(PaginatedResponseDto);
     });
@@ -162,40 +174,46 @@ describe('UserController', () => {
       const dto = buildIdDto();
       const userEntity = buildUserEntity();
       const accountEntity = buildAccountEntity();
+      const { id } = userEntity;
       findUserByIdUseCaseMock.execute.mockResolvedValue(userEntity);
       findAccountByOwnerIdUseCaseMock.execute.mockResolvedValue(accountEntity);
       const response = await userController.findOne(dto);
+      expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledTimes(1);
       expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledWith(dto.id);
-      expect(findAccountByOwnerIdUseCaseMock.execute).toHaveBeenCalledWith(
-        userEntity.id,
-      );
+      expect(findAccountByOwnerIdUseCaseMock.execute).toHaveBeenCalledTimes(1);
+      expect(findAccountByOwnerIdUseCaseMock.execute).toHaveBeenCalledWith(id);
       expect(response).toBeInstanceOf(UserWithAccountResponseDto);
     });
 
-    it.each([new UserNotFoundError()])(
-      'should propagate $name without fetching the account',
-      async (error) => {
-        const dto = buildIdDto();
-        findUserByIdUseCaseMock.execute.mockRejectedValue(error);
-        await expect(userController.findOne(dto)).rejects.toThrow(error);
-        expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledWith(dto.id);
-        expect(findAccountByOwnerIdUseCaseMock.execute).not.toHaveBeenCalled();
-      },
-    );
+    it('should propagate UserNotFoundError without fetching the account', async () => {
+      const dto = buildIdDto();
+      findUserByIdUseCaseMock.execute.mockRejectedValue(
+        new UserNotFoundError(),
+      );
+      await expect(userController.findOne(dto)).rejects.toThrow(
+        UserNotFoundError,
+      );
+      expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledTimes(1);
+      expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledWith(dto.id);
+      expect(findAccountByOwnerIdUseCaseMock.execute).toHaveBeenCalledTimes(0);
+      expect(findAccountByOwnerIdUseCaseMock.execute).not.toHaveBeenCalled();
+    });
 
-    it.each([new AccountNotFoundError()])(
-      'should propagate $name',
-      async (error) => {
-        const dto = buildIdDto();
-        const userEntity = buildUserEntity();
-        findUserByIdUseCaseMock.execute.mockResolvedValue(userEntity);
-        findAccountByOwnerIdUseCaseMock.execute.mockRejectedValue(error);
-        await expect(userController.findOne(dto)).rejects.toThrow(error);
-        expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledWith(dto.id);
-        expect(findAccountByOwnerIdUseCaseMock.execute).toHaveBeenCalledWith(
-          userEntity.id,
-        );
-      },
-    );
+    it('should propagate AccountNotFoundError without fetching the account', async () => {
+      const dto = buildIdDto();
+      const userEntity = buildUserEntity();
+      const { id } = userEntity;
+      findUserByIdUseCaseMock.execute.mockResolvedValue(userEntity);
+      findAccountByOwnerIdUseCaseMock.execute.mockRejectedValue(
+        new AccountNotFoundError(),
+      );
+      await expect(userController.findOne(dto)).rejects.toThrow(
+        AccountNotFoundError,
+      );
+      expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledTimes(1);
+      expect(findUserByIdUseCaseMock.execute).toHaveBeenCalledWith(dto.id);
+      expect(findAccountByOwnerIdUseCaseMock.execute).toHaveBeenCalledTimes(1);
+      expect(findAccountByOwnerIdUseCaseMock.execute).toHaveBeenCalledWith(id);
+    });
   });
 });
